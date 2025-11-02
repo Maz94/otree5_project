@@ -1,0 +1,30 @@
+
+{{ block content }}
+<div class="card bg-light text-justify mb-3">
+    <div class="card-body">
+                        <h1 class="text-center">{% trans "Jeu n°3 - Résultat" %}</h1>
+ <p></p>
+
+        <p>
+          {{ participant.vars.svo.txt_final }}
+        </p>
+    </div>
+</div>
+        </div>
+    </div>
+<div class="text-center mt-4">
+    <form method="post">
+        <button id="next-button" type="submit" class="btn btn-primary" >Suivant</button>
+    </form>
+</div>
+{{ endblock }}
+
+{{ block scripts }}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (js_vars.fill_auto && typeof fill_auto === 'function') {
+            fill_auto();
+        }
+    });
+</script>
+{{ endblock }}

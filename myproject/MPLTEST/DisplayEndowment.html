@@ -1,0 +1,62 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+
+
+{% block content %}
+    <style>
+        .endowment-card {
+            background-color: #f9fafb;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 420px;
+            margin: 2rem auto;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .emoji {
+            font-size: 1.6rem;
+        }
+
+        .endowment-amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0f766e;
+            margin: 0.5rem 0;
+        }
+
+        .details {
+            margin-top: 1rem;
+            font-size: 1rem;
+            color: #374151;
+        }
+
+        .divider {
+            width: 50%;
+            margin: 1.5rem auto;
+            border-top: 1px solid #d1d5db;
+        }
+    </style>
+
+    <div class="endowment-card">
+        {% if endowment and endowment != "0.00" %}
+            <div class="emoji">
+                <p>Votre dotation initiale est de :</p></div>
+            <div class="endowment-amount">{{ endowment }} €</div>
+        {% else %}
+            <div class="emoji">⚠️</div>
+            <p>Aucun enregistrement trouvé pour cet alias ou numéro.</p>
+        {% endif %}
+
+        <div class="divider"></div>
+
+        <div class="details">
+            <p><strong>Alias :</strong> {{ alias_code }}</p>
+            <p><strong>Téléphone :</strong> {{ phone_last_4_digits }}</p>
+        </div>
+    </div>
+    <p class="text-center mt-3">
+        <button id="submit-button" type="submit" class="btn btn-primary">Suivant</button>
+    </p>
+{% endblock %}

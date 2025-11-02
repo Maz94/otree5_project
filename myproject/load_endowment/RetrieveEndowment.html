@@ -1,0 +1,15 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+
+{% block title %}
+    Récupération de votre dotation
+{% endblock %}
+
+{% block content %}
+    <p>Veuillez entrer <strong>votre alias</strong> ou les <strong>4 derniers chiffres</strong> de votre numéro de
+        téléphone :</p>
+
+    {{ formfields }}
+    <br>
+    <button class="btn btn-primary" type="submit">Valider</button>
+{% endblock %}

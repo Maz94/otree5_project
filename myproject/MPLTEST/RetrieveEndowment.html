@@ -1,0 +1,64 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+
+{% block title %}
+{% endblock %}
+
+{% block content %}
+    <style>
+        .retrieve-container {
+            max-width: 500px;
+            margin: 3rem auto;
+            padding: 2rem 2.5rem;
+            background-color: #f9fafb;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .retrieve-container h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+
+        .retrieve-container p {
+            font-size: 1.05rem;
+            color: #374151;
+            margin-bottom: 2rem;
+        }
+
+        .btn-primary {
+            font-size: 1.1rem;
+            padding: 0.6rem 1.4rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        input[type="text"] {
+            border-radius: 10px !important;
+            padding: 0.6rem !important;
+            font-size: 1rem;
+        }
+
+        .hint {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            color: #6b7280;
+            font-style: italic;
+        }
+    </style>
+
+    <div class="retrieve-container">
+        <h2>Récupération de votre dotation</h2>
+        <p>Veuillez entrer <strong>votre alias</strong> ou les <strong>4 derniers chiffres</strong> de votre numéro de
+            téléphone.
+        </p>
+        {{ formfields }}
+
+        <button class="btn btn-primary" type="submit">Valider</button>
+
+    </div>
+{% endblock %}

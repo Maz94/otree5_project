@@ -1,0 +1,77 @@
+{% extends "global/Page.html" %}
+
+{% block styles %}
+    <link href="{% static 'MPLTEST/custom.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const num_tasks = {{ C.num_tasks }};
+    </script>
+
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+    <script src="{% static 'MPLTEST/pie_charts.js' %}"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+    <!-- Countdown Timer -->
+    <div id="externality-popup" class="popup hidden"></div>
+
+    <div id="circle-timer-container"
+         style="position: fixed; top: 20px; right: 100px; width: 80px; height: 80px; display: flex;">
+        <svg width="80" height="80">
+            <circle cx="40" cy="40" r="35" stroke="red" stroke-width="5" fill="none"></circle>
+            <circle id="progress-circle" cx="40" cy="40" r="35" stroke="#ff9999" stroke-width="5" fill="none"
+                    stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+        </svg>
+        <div id="circle-timer-text"
+             style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 12px;">
+            {{ min_time_seconds }}
+        </div>
+    </div>
+
+    <div id="timer-message" style="position: fixed; top: 120px; right: 80px; width: 100px; height: 80px; display: flex;"
+         style="font-size: 14px; color: gray; margin-top: 0px;">
+    </div>
+
+    <h1 class="centered-heading">{% trans "Reprise de l'expérience" %}</h1>
+
+    <div class="card bg-light m-3">
+        <div class="card-body">
+
+            <h3 class="centered-heading">{% trans "Rappel :" %}</h3>
+
+            <p>
+                Vous venez de terminer la première partie de l’expérience, au cours de laquelle vous avez effectué
+                plusieurs tâches et accumulé un certain montant d’argent selon vos performances et vos choix.
+            </p>
+
+            <p>
+                Comme expliqué au début de l’expérience, <strong>l’argent que vous avez gagné sera remis en jeu</strong>
+                dans cette seconde partie.
+                En fonction de vos décisions à venir, <strong>ce montant pourra augmenter ou diminuer</strong>.
+            </p>
+
+            <p>
+                Prenez quelques instants pour vous installer confortablement et relire les consignes affichées à
+                l’écran.
+                Si vous avez la moindre question, n’hésitez pas à solliciter l’expérimentateur avant de poursuivre.
+            </p>
+
+            <p style="margin-top: 1.5rem;">
+                Merci pour votre attention et votre participation.
+            </p>
+
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <form method="post">
+            <button id="next-button" type="submit" class="btn btn-primary">Continuer</button>
+        </form>
+    </div>
+
+{% endblock %}

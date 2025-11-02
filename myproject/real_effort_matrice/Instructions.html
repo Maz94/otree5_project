@@ -1,0 +1,35 @@
+{% extends "global/Page.html" %}
+
+{% block content %}
+    <div class="card bg-light text-justify mb-3">
+        <div class="card-body">
+            <h1 class="text-center">{% trans "Jeu n°4 - Instructions" %}</h1>
+            <p></p>
+
+
+            <div style="max-width: 700px; margin: auto; font-size: 18px; line-height: 1.6;">
+                <p>Dans cette tâche, vous allez voir deux matrices de nombres : une à gauche et une à droite.</p>
+
+                <p>Votre objectif est de :</p>
+
+                <ol>
+                    <li>Trouver le plus grand nombre dans la matrice de gauche</li>
+                    <li>Trouver le plus grand nombre dans la matrice de droite</li>
+                    <li>Faire l'addition de ces deux nombres</li>
+                    <li>Entrer le résultat dans le champ prévu à cet effet</li>
+                </ol>
+
+                <p>Vous aurez plusieurs essais, et vous verrez combien de bonnes réponses vous avez données au fur et à
+                    mesure.</p>
+
+                <p><strong> Pour chaque bonne réponse, vous gagnez 1 €.</strong></p>
+
+                <p>Merci de faire de votre mieux et de rester concentré·e. Bonne chance !</p>
+            </div>
+        </div>
+
+    </div>
+    <div style="text-align: center; margin-top: 30px;">
+        <button class="btn btn-primary" type="submit">Commencer</button>
+    </div>
+{% endblock %}

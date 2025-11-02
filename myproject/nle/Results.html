@@ -1,0 +1,58 @@
+
+{{ block content }}
+
+<div class="card bg-light text-justify mb-3">
+    <div class="card-body">
+                        <h1 class="text-center">{% trans "Jeu n°3 - Résultats" %}</h1>
+ <p></p>
+        <p>
+            Ci-dessous les cibles, les positions du curseur et les distances pour les
+            {{ C.NB_TARGETS }} exercices.
+        </p>
+        <p>
+            En moyenne vous avez placé le curseur à {{ player.nle_avg_distance|to2 }} de distance de la cible,
+            votre gain pour ce jeu est donc égal {{ player.nle_payoff }}.
+        </p>
+
+
+<table class="table table-sm text-center mb-3">
+    <thead>
+    <tr>
+        <th>Exercice</th>
+        <th>Cible</th>
+        <th>Position du curseur</th>
+        <th>Distance</th>
+    </tr>
+    </thead>
+    <tbody>
+    {{ for row in targets_numbers }}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ row.0 }}</td>
+        <td>{{ row.1 }}</td>
+        <td>{{ row.2|to2 }}</td>
+    </tr>
+    {{ endfor }}
+    </tbody>
+</table>
+
+    </div>
+</div>
+<div class="text-center mt-4">
+    <form method="post">
+
+
+        <button id="next-button" type="submit" class="btn btn-primary">Suivant</button>
+    </form>
+</div>
+
+{{ endblock }}
+
+{{ block scripts }}
+<script>
+    window.onload = function () {
+        if (js_vars.fill_auto)
+            fill_auto();
+    }
+</script>
+{{ endblock }}

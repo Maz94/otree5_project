@@ -1,0 +1,828 @@
+{% extends "global/Page.html" %}
+{% load staticfiles otree %}
+{% load i18n %}
+
+{# ****************************************************************************************************************** #}
+{# *** STYLES *** #}
+{# ****************************************************************************************************************** #}
+{% block styles %}
+    <link href="{% static 'MPLTEST/custom.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+
+{% endblock %}
+
+{# ****************************************************************************************************************** #}
+{# *** SCRIPTS *** #}
+{# ****************************************************************************************************************** #}
+{% block scripts %}
+
+
+    <script>
+        num_choices = "{{num_choices}}";
+        p1 = "{{ p1_value}}";
+        p2 = "{{ p2_value }}";
+        lottery_hi = "{{ lottery_hi_value }}";
+        lottery_lo = "{{ lottery_lo_value }}";
+        externality_safe = "{{externality_safe}}";
+        externality_risky = "{{externality_risky}}";
+        treatment = "{{treatment}}";
+
+
+        const externalityColor = "{% if treatment == 'green' %}green{% else %}brown{% endif %}";
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const safe_outcome = {{ safe_outcome_value|json }};
+            const lottery_hi = {{ lottery_hi_value|json }};
+            const lottery_lo = {{ lottery_lo_value|json }};
+            const ext_safe = {{ ext_safe_value|json }};
+            const p1 = {{ p1_value|json }};
+            const p2 = {{ p2_value|json }};
+            const treatment = "{{ treatment }}";
+            const externalityColor = treatment === "green" ? "green" : "brown";
+
+            console.log("Pie_1 data:", {safe_outcome, lottery_hi, lottery_lo, ext_safe, p1, p2, treatment});
+
+            Highcharts.chart('pie_1', {
+                chart: {
+                    type: 'pie',
+                    height: 300,
+                    backgroundColor: 'rgba(255,255,255,0.002)',
+                },
+                credits: {enabled: false},
+                title: {
+                    text: "Distribution de probabilité pour l’Investissement B",
+                    style: {fontSize: '14px'}
+                },
+                tooltip: {
+                    formatter: function () {
+                        const ext = this.point.externality;
+                        let tooltip = `<b>Investissement B</b><br>Probabilité: ${this.point.percentage.toFixed(1)}%`;
+                        if (ext && ext !== 0) {
+                            tooltip += `<br>Externalité: <b style="color:${externalityColor}">${ext > 0 ? '+' : ''}${ext} €</b>`;
+                        }
+                        return tooltip;
+                    }
+                },
+                plotOptions: {
+                    pie: {
+                        center: ['50%', '50%'],
+                        dataLabels: {
+                            enabled: true,
+                            distance: 10,
+                            format: '<b>X</b>: {point.percentage:.1f} %',
+                            style: {fontSize: '10px', fontWeight: 'bold'}
+                        }
+                    }
+                },
+                series: [{
+                    name: "Probabilité",
+                    colorByPoint: true,
+                    data: [{
+                        name: safe_outcome + "€",
+                        y: 100,
+                        externality: ext_safe,
+                        color:
+                            safe_outcome === 0 ? 'lightgrey' :
+                                safe_outcome > 0 ? '#3385ff' : '#c51a2c'
+                    }]
+                }]
+            });
+        });
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const lottery_hi = {{ lottery_hi_value|json }};
+            const lottery_lo = {{ lottery_lo_value|json }};
+            const p1 = {{ p1_value|json }};
+            const p2 = {{ p2_value|json }};
+            const ext_risky = {{ ext_risky_value|json }};
+            const treatment = "{{ treatment }}";
+            const externalityColor = treatment === "green" ? "green" : "brown";
+
+            console.log("Pie_A data:", {lottery_hi, lottery_lo, p1, p2, ext_risky, treatment});
+
+            const maxGain = Math.max(lottery_hi, lottery_lo);
+            const maxLoss = Math.min(lottery_hi, lottery_lo);
+
+            const getColor = (value) => {
+                if (value > 0) {
+                    return value === maxGain ? '#005bff' : '#66b2ff';
+                } else if (value < 0) {
+                    return value === maxLoss ? '#c51a2c' : '#ff9999';
+                }
+                return '#b3b3b3';
+            };
+
+            Highcharts.chart('pie_a', {
+                chart: {
+                    type: 'pie',
+                    height: 300,
+                    backgroundColor: 'rgba(255,255,255,0.002)',
+                },
+                credits: {enabled: false},
+                title: {
+                    text: "Distribution de probabilités pour l’Investissement A",
+                    style: {fontSize: '14px'}
+                },
+                tooltip: {
+                    formatter: function () {
+                        const ext = this.point.externality;
+                        let tooltip = `<b>Investissement A: ${this.point.name}</b><br>Probabilité: ${this.point.percentage.toFixed(1)}%`;
+                        if (ext && ext !== 0) {
+                            tooltip += `<br>Externalité: <b style="color:${externalityColor}">${ext > 0 ? '+' : ''}${ext} €</b>`;
+                        }
+                        return tooltip;
+                    }
+                },
+                plotOptions: {
+                    pie: {
+                        center: ['50%', '50%'],
+                        slicedOffset: 5,
+                        dataLabels: {
+                            enabled: true,
+                            distance: 10,
+                            format: '<b>{point.name}</b>: {point.percentage:.1f} %',
+                            style: {fontSize: '10px', fontWeight: 'bold'}
+                        }
+                    }
+                },
+                series: [{
+                    name: "Probabilité",
+                    colorByPoint: true,
+                    data: [
+                        {
+                            name: lottery_hi + "€",
+                            y: p1,
+                            color: getColor(lottery_hi),
+                            externality: ext_risky
+                        },
+                        {
+                            name: lottery_lo + "€",
+                            y: p2,
+                            color: getColor(lottery_lo),
+                            externality: ext_risky
+                        }
+                    ]
+                }]
+            });
+        });
+
+
+    </script>
+    <!-- ✅ CSS (always first, in <head> ideally) -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+
+    <div id="externality-popup" class="popup hidden"></div>
+
+{% endblock %}
+
+{# ****************************************************************************************************************** #}
+{# *** TITLE *** #}
+{# ****************************************************************************************************************** #}
+{% block title %}
+
+    <div class="progress mt-3 mb-1">
+        {% if progress_percentage < 30 %}
+            <div id="progress-bar1" class="progress-bar1"
+                 style="width: {{ progress_percentage }}%;"
+                 aria-valuenow="{{ progress_percentage }}"
+                 aria-valuemin="0" aria-valuemax="100">
+                {{ round_number }}/ {{ total_tasks }}
+
+            </div>
+        {% elif progress_percentage >= 30 and progress_percentage < 70 %}
+
+            <div id="progress-bar2" class="progress-bar2"
+                 style="width: {{ progress_percentage }}%;"
+                 aria-valuenow="{{ progress_percentage }}"
+                 aria-valuemin="0" aria-valuemax="100">
+                {{ round_number }}/ {{ total_tasks }}
+            </div>
+        {% else %}
+            <div id="progress-bar3" class="progress-bar3"
+                 style="width: {{ progress_percentage }}%;"
+                 aria-valuenow="{{ progress_percentage }}"
+                 aria-valuemin="0" aria-valuemax="100">
+                {{ round_number }}/ {{ total_tasks }}
+            </div>
+        {% endif %}
+    </div>
+
+{% endblock %}
+
+{# ****************************************************************************************************************** #}
+{# *** CONTENT *** #}
+{% block content %}
+    <h3 class="centered-heading">{% trans "Tâche" %} {{ task_number }}</h3>
+
+    <div class="card bg-light m-3">
+
+        <div class="card-body">
+
+            <!-- Countdown Timer -->
+            <div id="circle-timer-container"
+                 style="position: fixed; top: 20px; right: 100px; width: 80px; height: 80px; display: flex;">
+                <svg width="80" height="80">
+                    <circle cx="40" cy="40" r="35" stroke="red" stroke-width="5" fill="none"></circle>
+                    <circle id="progress-circle" cx="40" cy="40" r="35" stroke="#ff9999" stroke-width="5" fill="none"
+                            stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+                </svg>
+                <div id="circle-timer-text"
+                     style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 12px;">
+                    {{ min_time_seconds }}
+                </div>
+
+                <!-- Centered text under the circle -->
+                <div id="timer-message"
+                     style="position: fixed; top: 120px; right: 80px; width: 100px; height: 80px; display: flex;"
+                     style="font-size: 14px;  color: gray; margin-top: 0px;">
+                    <!-- Initially empty -->
+                </div>
+            </div>
+
+
+            <br>
+
+            <p>
+                {% if lottery_hi_value and lottery_hi_value > 0 %}
+                    <li class="justified-text">
+                        {% trans "Vous avez une opportunité d'investissement." %}
+
+                    </li>
+
+                {% else %}
+                    <li class="justified-text">
+
+
+                        {% trans "Vous gérez un investissement comportant des pertes potentielles." %}
+
+                    </li>
+
+                {% endif %}
+            </p>
+            <!-- Positive and Negative Externality Conditions  -->
+            {% if ext_safe_value > 0 and ext_risky_value > 0 %}
+
+                <p>
+
+        <span>
+    <i class="fas fa-exclamation-triangle flash-icon" id="triangle-icon" style="color: red;"></i>
+
+</span>
+                    Les deux Investissements d’investissement génèrent des <b>externalités environnementales
+                    positives</b>.
+
+                </p>
+                <p class="justified-text">
+                    <li> {% trans "Veuillez prendre vos décisions dans le tableau ci-dessous et cliquer sur le bouton" %}
+                        <b>{% trans "Suivant" %}</b>
+                    {% trans "en bas de la page." %}</p></li>
+                </p>
+                <div class="text-center">
+                    <button class="btn btn-primary" type="button" data-toggle="collapse"
+                            data-target="#instructionsCollapse1" aria-expanded="false"
+                            aria-controls="instructionsCollapse1">
+                        {% trans "Afficher plus d'information" %}
+                    </button>
+                </div>
+                <div class="collapse mt-1" id="instructionsCollapse1">
+                    <div class="card card-body">
+
+
+                        <p> Cette externalité représente l'impact environnemental direct de votre investissement,
+                            indépendamment du rendement financier obtenu:
+                            <li>Si un investissement avec une externalité positive est choisi puis tiré au sort à la fin
+                                de l'expérience, 5€ seront ajoutés à un fonds de donation destiné au South Pole Project.
+                            </li>
+                            <li>Chaque 5 € ajoutés au fonds de donation correspondent à une compensation d’environ 5 kg
+                                de CO₂.
+                            </li>
+                        </p>
+
+                    </div>
+                </div>
+
+            {% elif ext_safe_value < 0 and ext_risky_value < 0 %}
+                <p class="justified-text">
+
+<span>
+    <i class="fas fa-exclamation-triangle flash-icon" id="triangle-icon" style="color: red;"></i>
+
+</span>
+
+
+                    <u>Les deux options d’investissement s’accompagnent <b>d’externalités environnementales
+                        négatives</b></u>.
+
+
+                </p>
+                <li> {% trans "Veuillez prendre vos décisions dans le tableau ci-dessous et cliquer sur le bouton" %}
+                    <b>{% trans "Suivant" %}</b> {% trans "en bas de la page." %} </li>
+
+
+                <div class="text-center">
+                    <button class="btn btn-primary" type="button" data-toggle="collapse"
+                            data-target="#instructionsCollapse2" aria-expanded="false"
+                            aria-controls="instructionsCollapse2">
+                        {% trans "Afficher plus d'information" %}
+                    </button>
+                </div>
+                <div class="collapse mt-1" id="instructionsCollapse2">
+                    <div class="card card-body">
+
+
+                        <p> Cette externalité représente l'impact environnemental direct de votre investissement,
+                            indépendamment du rendement financier obtenu:
+                            <li>Si un investissement avec une externalité négative est choisi puis tiré au sort à la fin
+                                de l'expérience, 5€ seront déduits du fonds de donation destiné au South Pole Project.
+                            </li>
+                            <li>Chaque 5 € déduits du fonds de donation correspondent à une réduction d’environ 5 kg de
+                                CO₂ compensés.
+                            </li>
+                        </p>
+
+
+                    </div>
+                </div>
+
+
+
+                </div>
+
+            {% elif  ext_safe_value > 0 and ext_risky_value < 0 %}
+                <p class="justified-text">
+
+<span>
+    <i class="fas fa-exclamation-triangle flash-icon" id="triangle-icon" style="color: red;"></i>
+
+</span>
+                    <u>Opter pour l'investissement sûr génère un <b>rendement externe positif</b> de
+                        <b>{{ ext_safe_value }}</b>, alors que l'investissement plus risqué entraîne un <b>coût
+                            externe</b> de <b>{{ ext_risky_value }}</b>.</u>
+
+                    <li> L’Investissement sûr contribue à un bénéfice environnemental de +5 €.</li>
+                    </span>
+                </p>
+
+                <div class="text-center">
+                    <button class="btn btn-primary" type="button" data-toggle="collapse"
+                            data-target="#instructionsCollapse3" aria-expanded="false"
+                            aria-controls="instructionsCollapse3">
+                        {% trans "Afficher plus d'information" %}
+                    </button>
+                </div>
+                <div class="collapse mt-1" id="instructionsCollapse3">
+                    <div class="card card-body">
+
+
+                        <p> Cette externalité représente le bienfait environnemental indirect de votre investissement,
+                            indépendamment du rendement financier obtenu:
+                            <li>Si un investissement avec une externalité positive est choisi puis tiré au sort à la fin
+                                de l'expérience, 5€ seront ajoutés à un fonds de donation destiné au South Pole Project.
+                            </li>
+                            <li>Chaque 5 € ajoutés au fonds de donation correspondent à une compensation d’environ 5 kg
+                                de CO₂.
+                            </li>
+                        </p>
+
+
+                    </div>
+                </div>
+            {% elif ext_safe_value < 0 and ext_risky_value > 0 %}
+                <p class="justified-text">
+
+<span>
+    <i class="fas fa-exclamation-triangle flash-icon" id="triangle-icon" style="color: red;"></i>
+</span>
+                    <u>{% trans "L'investissement risqué génère un rendement externe positif de" %}
+                        <b>{{ ext_risky_value }}</b>, {% trans "mais l'Investissement sûre entraîne un coût externe de" %}
+                        <b>{{ ext_safe_value }}</b>.</u>
+
+                    <li> {% trans "Veuillez prendre vos décisions dans le tableau ci-dessous et cliquer sur le bouton" %}
+                        <b>{% trans "Suivant" %}</b>
+                    {% trans "en bas de la page." %}</p></li>
+
+                </p>
+
+                <div class="text-center">
+                    <button class="btn btn-primary" type="button" data-toggle="collapse"
+                            data-target="#instructionsCollapse4" aria-expanded="false"
+                            aria-controls="instructionsCollapse4">
+                        {% trans "Afficher plus d'information" %}
+                    </button>
+                </div>
+                <div class="collapse mt-1" id="instructionsCollapse4">
+                    <div class="card card-body">
+
+
+                        <p> Cette externalité représente le bienfait environnemental indirect de votre investissement,
+                            indépendamment du rendement financier obtenu:
+                            <li>Si un investissement avec une externalité positive est choisi puis tiré au sort à la fin
+                                de l'expérience, 5€ seront ajoutés à un fonds de donation destiné au South Pole Project.
+                            </li>
+                            <li>Chaque 5 € ajoutés au fonds de donation correspondent à une compensation d’environ 5 kg
+                                de CO₂.
+                            </li>
+                        </p>
+
+
+                    </div>
+                </div>
+            {% elif ext_safe_value > 0 %}
+                <p class="justified-text">
+
+<span>
+    <i class="fas fa-exclamation-triangle flash-icon" id="triangle-icon" style="color: red;"></i>
+
+</span>
+                    <u>L'investissement sûr aboutit à un <b>rendement externe positif</b> de <b>{{ ext_safe_value }}</b>.
+                        L'investissement risqué n'entraîne aucun impact environnemental.</u>
+
+                    <li> {% trans "Veuillez prendre vos décisions dans le tableau ci-dessous et cliquer sur le bouton" %}
+                        <b>{% trans "Suivant" %}</b>
+                    {% trans "en bas de la page." %}</p></li>
+
+
+                <li> L’Investissement sûr contribue à un bénéfice environnemental de +5 €, correspondant aux effets
+                    positifs associés à cette décision.
+                </li>
+                </p>
+                <div class="text-center">
+                    <button class="btn btn-primary" type="button" data-toggle="collapse"
+                            data-target="#instructionsCollapse5" aria-expanded="false"
+                            aria-controls="instructionsCollapse5">
+                        {% trans "Afficher plus d'informations" %}
+                    </button>
+                </div>
+                <div class="collapse mt-1" id="instructionsCollapse5">
+                    <div class="card card-body">
+
+
+                        <p> Cette externalité représente le bienfait environnemental indirect de votre investissement,
+                            indépendamment du rendement financier obtenu :
+                            <li>Si un investissement avec une externalité positive est choisi puis tiré au sort à la fin
+                                de l'expérience, 5€ seront ajoutés à un fonds de donation destiné au South Pole Project.
+                            </li>
+                            <li>Chaque 5 € ajoutés au fonds de donation correspondent à une compensation d’environ 5 kg
+                                de CO₂.
+                            </li>
+                        </p>
+
+
+                    </div>
+
+                </div>
+            {% elif  ext_safe_value < 0 %}
+                <p class="justified-text">
+
+<span>
+    <i class="fas fa-exclamation-triangle flash-icon" id="triangle-icon" style="color: red;"></i>
+
+</span>
+                    <u>L'investissement sûr comporte un <b>coût externe</b> de <b>{{ ext_safe_value }}</b>.
+                        L'investissement risqué n'entraîne aucun impact environnemental.</u>
+
+                    <li> {% trans "Veuillez prendre vos décisions dans le tableau ci-dessous et cliquer sur le bouton" %}
+                        <b>{% trans "Suivant" %}</b>
+                    {% trans "en bas de la page." %}</p></li>
+
+
+                </p>
+                <div class="text-center">
+                    <button class="btn btn-primary" type="button" data-toggle="collapse"
+                            data-target="#instructionsCollapse6" aria-expanded="false"
+                            aria-controls="instructionsCollapse6">
+                        {% trans "Afficher plus d'informations" %}
+                    </button>
+                </div>
+                <div class="collapse mt-1" id="instructionsCollapse6">
+                    <div class="card card-body">
+
+                        <p> Cette externalité représente l'impact environnemental direct de votre investissement,
+                            indépendamment du rendement financier obtenu:</p>
+
+                        <li>Si un investissement avec une externalité négative est choisi puis tiré au sort à la fin de
+                            l'expérience, 5€ seront déduits d’un fonds de donation initialement destiné au South Pole
+                            Project.
+                        </li>
+                        <li>Chaque 5 € retirés du fonds de donation correspondent à une réduction d’environ 5 kg de CO₂
+                            compensés.
+                        </li>
+                        </p>
+
+
+                    </div>
+                </div>
+            {% elif ext_risky_value > 0 %}
+                <p class="justified-text">
+
+<span>
+    <i class="fas fa-exclamation-triangle flash-icon" id="triangle-icon" style="color: red;"></i>
+
+</span>
+                    <u>L'investissement risqué génère un <b>rendement externe positif</b> de
+                        <b>{{ ext_risky_value }}</b>.
+                        L'investissement sûr n'entraîne aucun impact environnemental.</u>
+
+                    <li> {% trans "Veuillez prendre vos décisions dans le tableau ci-dessous et cliquer sur le bouton" %}
+                        <b>{% trans "Suivant" %}</b>
+                    {% trans "en bas de la page." %}</p></li>
+
+
+
+                </p>
+                <div class="text-center">
+                    <button class="btn btn-primary" type="button" data-toggle="collapse"
+                            data-target="#instructionsCollapse7" aria-expanded="false"
+                            aria-controls="instructionsCollapse7">
+                        {% trans "Afficher plus d'informations" %}
+                    </button>
+                </div>
+                <div class="collapse mt-1" id="instructionsCollapse7">
+                    <div class="card card-body">
+
+
+                        <p> Cette externalité représente le bienfait environnemental indirect de votre investissement,
+                            indépendamment du rendement financier obtenu:
+                            <li>Si un investissement avec une externalité positive est choisi puis tiré au sort à la fin
+                                de l'expérience, 5€ seront ajoutés à un fonds de donation destiné au South Pole Project.
+                            </li>
+                            <li>Chaque 5 € ajoutés au fonds de donation correspondent à une compensation d’environ 5 kg
+                                de CO₂.
+                            </li>
+                        </p>
+
+
+                    </div>
+                </div>
+            {% elif ext_risky_value < 0 %}
+
+                <p class="justified-text">
+
+<span>
+    <i class="fas fa-exclamation-triangle flash-icon" id="triangle-icon" style="color: red;"></i>
+
+</span>
+                    <u>L'investissement risqué entraîne une <b>externalité environnementale</b> de
+                        <b>{{ ext_risky_value }}</b>.
+                        L'investissement sûr n'entraîne aucune externalité environnementale.</u>
+
+
+                    <li> {% trans "Veuillez prendre vos décisions dans le tableau ci-dessous et cliquer sur le bouton" %}
+                        <b>{% trans "Suivant" %}</b>
+                    {% trans "en bas de la page." %}</p></li>
+
+
+
+
+                </p>
+                <div class="text-center">
+                    <button class="btn btn-primary" type="button" data-toggle="collapse"
+                            data-target="#instructionsCollapse8" aria-expanded="false"
+                            aria-controls="instructionsCollapse8">
+                        {% trans "Afficher plus d'information" %}
+                    </button>
+                </div>
+                <div class="collapse mt-1" id="instructionsCollapse8">
+                    <div class="card card-body">
+                        <p> Cette externalité représente l'impact environnemental direct de votre investissement,
+                            indépendamment du rendement financier obtenu:</p>
+
+                        <li>Si un investissement avec une externalité négative est choisi puis tiré au sort à la fin de
+                            l'expérience, 5€ seront déduits d’un fonds de donation initialement destiné au South Pole
+                            Project.
+                        </li>
+                        <li>Chaque 5 € retirés du fonds de donation correspondent à une réduction d’environ 5 kg de CO₂
+                            compensés.
+                        </li>
+                        </p>
+
+
+                    </div>
+                </div>
+
+            {% else %}
+                <p class="justified-text">
+                    <li><u>Aucune des deux Investissements n'entraîne d'impact environnemental.</u></li>
+
+
+                    <li> {% trans "Veuillez prendre vos décisions dans le tableau ci-dessous et cliquer sur le bouton" %}
+                        <b>{% trans "Suivant" %}</b>
+                    {% trans "en bas de la page." %}</p></li>
+
+                </p>
+
+            {% endif %}
+
+        <br>
+
+        <div style="display: flex; align-items: flex-start">
+            <!-- Chart 1 with externality badge -->
+            <div style="position: relative; width: 550px; height: 300px;">
+                <div id="pie_a" class="pie-chart" style="width: 100%; height: 100%;"></div>
+                {% if ext_risky_value != 0 %}
+
+
+                    <div class="flash-icon" style="
+                            position: absolute;
+                            top: 46.5%;
+                            right: 45%;
+                            padding: 12px 15px;
+                            border-radius: 10px;
+                            font-weight: bold;
+                            font-size: 15px;
+                            box-shadow: 0px 0px 6px rgba(0,0,0,0.15);
+                            {% if treatment == 'green' %}
+                                background-color: lightgreen;
+                                color: green;
+                            {% else %}
+                                background-color: #f3d1c3;
+                                color: brown;
+                            {% endif %}
+                            ">
+                        {% if treatment == 'green' %}
+                            {% ext_risky_value %} €
+                        {% else %}
+                            {% ext_risky_value %} €
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <!-- Chart 2 with externality badge -->
+            <div style="position: relative; width: 550px; height: 300px; ">
+                <div id="pie_1" class="pie-chart" style="width: 100%; height: 100%;"></div>
+
+                {% if ext_safe_value != 0 %}
+                    <div class="flash-icon" style="
+                            position: absolute;
+                            top: 46.5%;
+                            right: 45%;
+                            padding: 12px 15px;
+                            border-radius: 10px;
+                            font-weight: bold;
+                            font-size: 15px;
+                            box-shadow: 0px 0px 6px rgba(0,0,0,0.15);
+                            {% if treatment == 'green' %}
+                                background-color: lightgreen;
+                                color: green;
+                            {% else %}
+                                background-color: #f3d1c3;
+                                color: brown;
+                            {% endif %}
+                            ">
+                        {% if treatment == 'green' %}
+                            {% ext_safe_value %} €
+                        {% else %}
+                            {% ext_safe_value %} €
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+
+        <br>
+
+
+        <div class="card">
+            <table class="table table-striped table-centered">
+                <thead>
+
+                <tr class="header">
+                    <th class="small-cell">{% trans "Investissement A " %}</th>
+                    <th class="lottery_a_tick">{% trans "Risqué" %}</th>
+                    <th class="lottery_a_tick">{% trans "Sûr" %}</th>
+                    <th class="small-cell">{% trans "Investissement B " %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for index, form_field, lottery_hi, p1, lottery_lo, p2, safe_outcome,  externality_risky,  externality_safe in choices %}
+                    <tr>
+                        <!-- A lotteries -->
+                        <td class="lottery_a">
+                            <ul class="no-bullets">
+                                <li><b>{{ lottery_hi }}</b> {% trans "avec une probabilité de " %}<b>{{ p1 }}</b>,
+                                    ou
+                                    <b>{{ lottery_lo }}</b> {% trans "avec une probabilité de " %}<b>{{ p2 }}</b>.
+                                </li>
+                                {% if ext_risky_value != 0 %}
+                                    <li>  <span> {% trans "Une externalité de" %}
+        <span style="color: {% if ext_risky_value > 0 %}green{% else %}brown{% endif %}; font-weight: bold;">
+            {% if ext_risky_value > 0 %}+{% endif %} {{ ext_risky_value }} €
+        </span>
+        {% trans "sera générée dans les deux cas." %}
+    </span>
+
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </td>
+
+                        <!-- Radio select form fields -->
+
+                        <td class="lottery_a_tick">
+                            <label class="radio-container">
+                                {% if ext_risky_value > 0 %}
+                                    <input type="radio" name="{{ form_field }}" value="Risky"
+                                           onclick="showExternality(this, 'risky',  {% ext_risky_value %} )">
+                                    <span class="externality-display"><span style="color: green;"></span>
+
+
+                                {% elif ext_risky_value < 0 %}
+
+                                    <input type="radio" name="{{ form_field }}" value="Risky"
+                                           onclick="showExternality(this, 'risky',{% ext_risky_value %} )">
+                                    <span class="externality-display"><span style="color: brown;"></span>
+
+                                {% else %}
+                                    <input type="radio" name="{{ form_field }}" value="Risky">
+
+
+                                {% endif %}
+                                <!-- Externality Pop-up (Hidden by Default) -->
+                                <div class="popup hidden"></div>
+
+                            </label>
+                        </td>
+                        <td class="lottery_b_tick">
+                            <label class="radio-container">
+                                {% if ext_safe_value > 0 %}
+
+                                    <input type="radio" name="{{ form_field }}" value="Safe"
+                                           onclick="showExternality(this, 'safe', +5)">
+                                    <span class="externality-display"><span style="color: green;"></span>
+                                {% elif ext_safe_value < 0 %}
+
+                                    <input type="radio" name="{{ form_field }}" value="Safe"
+                                           onclick="showExternality(this, 'safe', -5)">
+                                    <span class="externality-display"><span style="color: brown;"></span>
+                                {% else %}
+                                    <input type="radio" name="{{ form_field }}" value="Safe">
+                                {% endif %}
+
+                                <!-- Externality Pop-up (Hidden by Default) -->
+                                <div class="popup hidden"></div>
+                            </label>
+
+                        </td>
+                        <!-- Externality Notification Container -->
+                        <div id="externality-container" class="externality-stack"></div>
+
+                        <!-- B lotteries -->
+                        <td class="lottery_b">
+                            <li><b>{{ safe_outcome }}</b> {% trans "garantis." %}</li>
+                            {% if ext_safe_value != 0 %}
+                                <li><span>{% trans "Une externalité de" %}
+    <span style="color: {% if ext_safe_value > 0 %}green{% else %}brown{% endif %}; font-weight: bold;">
+        {% if ext_safe_value > 0 %}+{% endif %}{{ ext_safe_value }} €
+    </span>
+    {% trans "sera générée." %}
+</span></li>
+                            {% endif %}
+                            </p>
+
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+    </div>
+
+
+    <div class="text-center mt-4">
+        <form method="post">
+            <button id="next-button" type="submit" class="btn btn-primary" disabled>Suivant</button>
+        </form>
+    </div>
+    <!-- ✅ JavaScript libraries (place these at the bottom of <body> ideally, or after your content) -->
+
+    <!-- jQuery (must come first for Bootstrap JS to work) -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+
+    <!-- Bootstrap Bundle JS (includes Popper.js needed for collapse tooltips, etc.) -->
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Highcharts -->
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+
+    <!-- Your custom chart script -->
+    <script src="{% static 'MPLTEST/pie_charts.js' %}"></script>
+
+
+
+
+
+
+{% endblock %}

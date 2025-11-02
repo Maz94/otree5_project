@@ -1,0 +1,54 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+
+{% block title %}
+{% endblock %}
+
+{% block content %}
+    <div class="card bg-light m-3">
+        <div class="card-body">
+            <div class="text-center mt-3">
+                <!-- Dotation Section -->
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <h2 style="font-size: 3rem; font-weight: bold; color: #333;">Vos gains lors de la première
+                        partie : </h2>
+                    <h2 style="font-size: 4rem; font-weight: bold; color: #007bff; margin: 20px 0;">
+                        {{ endowment }} €
+                    </h2>
+                    <p style="font-style: italic; color: #666;">
+                        Veuillez préparer cette somme afin que l’expérimentateur puisse la collecter avant de continuer
+                        l’expérience.
+                    </p>
+                    <hr style="width: 40%; margin: 20px auto;">
+                    <p style="font-size: 1rem; color: #555;">
+                        <strong>Alias :</strong> {{ alias_code }}<br>
+                        <strong>Téléphone :</strong> {{ phone_last_4_digits }}
+                    </p>
+                </div>
+
+                <!-- Code Entry Form -->
+                <form method="post" style="max-width: 700px; margin: auto; text-align: center; line-height: 1.6;">
+                    <p style="font-weight: bold; font-size: 1.2rem;">
+                        Merci de patienter jusqu’à la réception du code nécessaire pour commencer l’expérience.
+                    </p>
+
+                    <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin: 25px auto; max-width: 300px;">
+                        <label for="entry_code" style="font-weight: bold; margin-bottom: 5px;">
+                            Entrez le code reçu de l’expérimentateur :
+                        </label>
+                        <input type="text" name="entry_code" id="entry_code"
+                               style="width: 100%; padding: 10px; border: 2px solid #007bff;
+                                  border-radius: 5px; text-align: center; font-size: 1.2rem;">
+                        <p style="font-style: italic; color: #666; margin-top: 8px; font-size: 0.95rem;">
+                            (Le code est requis pour passer à la suite.)
+                        </p>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button id="next-button" type="submit" class="btn btn-primary">Suivant</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

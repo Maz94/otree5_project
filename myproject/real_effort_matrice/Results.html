@@ -1,0 +1,24 @@
+{% extends "global/Page.html" %}
+
+
+
+{% block content %}
+    <div class="card bg-light text-justify mb-3">
+        <div class="card-body">
+            <h1 class="text-center">{% trans "Jeu n°4 - Résultat" %}</h1>
+            <p></p>
+
+            <p>Le nombre de réponses correctes est de <strong>{{ total_correct }}</strong>.</p>
+            <p>Le gain obtenu pour cette tâche est de <strong>{{ total_in_app }}</strong>.</p>
+
+
+            <p>Votre gain cumulé sur l’ensemble des jeux est actuellement de
+                <strong>{{ participant.vars.total_payoff }}</strong> €.</p>
+
+
+        </div>
+    </div>
+    <div style="text-align: center; margin-top: 30px;">
+        <button class="btn btn-primary" type="submit">Suivant</button>
+    </div>
+{% endblock %}

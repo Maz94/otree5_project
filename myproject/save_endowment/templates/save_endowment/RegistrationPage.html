@@ -1,0 +1,135 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+
+{% block title %}
+    Inscription
+{% endblock %}
+
+{% block content %}
+    <style>
+        .registration-card {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem 2.5rem;
+            background-color: #f9fafb;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Alias field + Generate button */
+        .form-inline {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+        }
+
+        .form-inline input[type="text"] {
+            flex: 1;
+            max-width: 260px;
+            border-radius: 10px !important;
+            padding: 0.6rem !important;
+            font-size: 1rem;
+            text-align: center;
+            border: 1px solid #d1d5db;
+        }
+
+        /* ✅ New CSS: second input (phone) – same shape, centered */
+        .centered-input input[type="text"] {
+            display: block;
+            margin: 0 auto;
+            max-width: 260px;
+            border-radius: 10px !important;
+            padding: 0.6rem !important;
+            font-size: 1rem;
+            text-align: center;
+            border: 1px solid #d1d5db;
+        }
+
+        .btn-secondary {
+            font-size: 0.95rem;
+            background-color: #6b7280;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        .btn-primary {
+            display: block;
+            margin: 2rem auto 0;
+            font-size: 1.1rem;
+            padding: 0.6rem 1.4rem;
+            border-radius: 10px;
+        }
+
+        .hint {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .field-block {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            color: #374151;
+        }
+    </style>
+
+
+    <div class="registration-card">
+        <h2>Choisissez votre alias et entrez votre numéro</h2>
+        <p>Vous pouvez créer un alias personnalisé ou en générer un automatiquement.<br>
+            Puis entrez les 4 derniers chiffres de votre numéro de téléphone.</p>
+
+        <div class="field-block">
+            <label>Votre alias (4 à 6 caractères)</label>
+            <div class="form-inline">
+                {{ form.alias_code }}
+                <button type="button" class="btn btn-secondary" onclick="generateAlias()">Générer un alias</button>
+            </div>
+        </div>
+
+        <div class="field-block centered-input">
+            <label>Les 4 derniers chiffres de votre numéro de téléphone</label>
+            {{ form.phone_last_4_digits }}
+        </div>
+
+
+        <p class="hint">
+            Conservez précieusement votre alias et les 4 chiffres saisis : ils vous seront demandés lors de la suite de
+            l’expérience.
+        </p>
+    </div>
+
+    <p class="text-center">
+        <button id="submit-button" type="submit" class="btn btn-primary">Valider</button>
+    </p>
+
+    <script>
+        function generateAlias() {
+            document.getElementById("id_alias_code").value = "{{ random_alias }}";
+        }
+    </script>
+{% endblock %}

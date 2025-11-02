@@ -1,0 +1,52 @@
+{% extends "global/Page.html" %}
+{% block content %}
+    <div class="card bg-light text-justify mb-3">
+        <div class="card-body">
+            <h1 class="text-center">{% trans "Jeu n°4" %}</h1>
+            <h3 class="text-center">Tâche {{ round_number }}</h3>
+
+            <p class="text-center">
+                <strong>Veuillez trouver le plus grand nombre dans la matrice de gauche et le plus grand nombre dans la
+                    matrice de droite, puis entrez la somme des deux.</strong>
+            </p>
+
+            <p class="text-center">
+                Nombre de bonnes réponses jusqu'à présent : <strong>{{ player.num_correct }}</strong>
+            </p>
+
+            <div class="matrix-container d-flex justify-content-center gap-5 mt-4">
+                <table class="matrix-table border-collapse border" style="border-collapse:collapse;">
+                    {% for row in m_left %}
+                        <tr>
+                            {% for n in row %}
+                                <td style="border:1px solid #ccc;padding:8px;width:40px;text-align:center;">{{ n }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </table>
+
+                <table class="matrix-table border-collapse border" style="border-collapse:collapse;">
+                    {% for row in m_right %}
+                        <tr>
+                            {% for n in row %}
+                                <td style="border:1px solid #ccc;padding:8px;width:40px;text-align:center;">{{ n }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <!-- ✅ Centered answer input -->
+            <div class="text-center mt-4">
+                <form method="post">
+                    <div style="display:inline-block; text-align:center;">
+                        {% formfield player.answer label="Votre réponse" %}
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+    <div style="text-align: center; margin-top: 30px;">
+        <button class="btn btn-primary" type="submit">Suivant</button>
+    </div>{% endblock %}

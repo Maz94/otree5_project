@@ -1,0 +1,108 @@
+{{ block styles }}
+<link rel="stylesheet" href="{{ static 'bret/bret.css'}}"/>
+<style>
+/* Réduit uniquement la marge supérieure de la page */
+body {
+    margin-top: 5px !important;  /* réduit fortement l’espace en haut */
+}
+
+</style>
+{{ endblock }}
+
+
+{{ block content }}
+<div class="card bg-light mb-3">
+    <div class="card-body">
+                <h1 class="text-center">{% trans "Jeu n°1" %}</h1>
+ <p></p>
+
+        <p>
+    Dans ce jeu, <strong>100 boîtes numérotées de 1 à 100</strong> vous sont présentées.
+Vous pouvez ouvrir autant de boîtes que vous le souhaitez : chacune vous rapporte <strong>{{ C.BOX_VAL|cu }}</strong>.
+Cependant, <strong>l’une des boîtes</strong> contient une bombe : si vous la sélectionnez, vous perdez l’ensemble de vos gains.
+            La boîte contenant la bombe est tirée <strong>au hasard</strong> : toutes les boîtes ont exactement la même probabilité de la contenir.
+</p>
+
+        <p>
+            Vous devez choisir combien de boîtes vous souhaitez ouvrir en déplaçant le curseur situé en bas de la page vers la droite de l’écran.
+        </p>
+        <ul>
+            <li class="fw-bold">Si vous ouvrez la boîte qui contient la bombe, votre gain est de {{ 0|cu }}.</li>
+            <li class="fw-bold">Si vous n'ouvrez pas la boîte qui contient la bombe, vous gagnez {{ C.BOX_VAL|cu }}
+                par boîte ouverte.
+            </li>
+        </ul>
+        <table id="table_boites" class="text-center mx-auto mb-3">
+        </table>
+    </div>
+</div>
+<div class="text-center mb-5">
+    <p>
+        <label for="range_boites" class="form-label">Déplacer le curseur pour sélectionner le nombre de boîtes que vous
+            souhaitez ouvrir</label>
+    </p>
+    0&nbsp;<input type="range" min="0" max="100" value="0" name="n_boxes" class="slider" id="range_boites"
+                  style="width:80%">&nbsp;100
+    <p>Vous souhaitez ouvrir
+        <output for="range_boites" id="range_boites_out" class="fw-bold">0</output>
+        boîte(s).
+    </p>
+    <p class="form-control-errors" style="visibility: hidden">
+        Vous n'avez pas déplacé le curseur ! Veuillez le déplacer, même si vous le remettez sur 0 ensuite.
+
+       <div class="text-center">
+            <button type="submit" class="btn btn-primary">Continuer</button>
+        </div>
+    </p>
+</div>
+{{ endblock }}
+
+{{ block scripts }}
+
+<script>
+    let curseur_has_move = false;
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const table_boites = document.querySelector("#table_boites");
+        let compteur = 0;
+        for (let i = 0; i < 10; i++) {
+            let ligne = document.createElement("tr");
+            table_boites.appendChild(ligne);
+            for (let j = 0; j < 10; j++) {
+                compteur++;
+                let cell = document.createElement("td");
+                cell.innerHTML = `${compteur}`;
+                ligne.appendChild(cell)
+            }
+        }
+        document.querySelector("#range_boites").addEventListener("input", (event) => {
+            curseur_has_move = true;
+            // Récupère la valeur saisie
+            const value = parseInt(event.target.value);
+            document.querySelector("#range_boites_out").value = value;
+
+            // Réinitialiser les classes bg-info pour toutes les cellules
+            table_boites.querySelectorAll("td").forEach(cell => {
+                cell.classList.remove("bg-info");
+            });
+
+            // Appliquer la classe bg-info aux cellules correspondant à la valeur saisie
+            table_boites.querySelectorAll("td").forEach((cell, index) => {
+                if (index < value) {
+                    cell.classList.add("bg-info");
+                }
+            });
+        });
+        document.querySelector(".otree-btn-next").addEventListener("click", (event) => {
+            event.preventDefault();
+            if (!curseur_has_move) {
+                document.querySelector(".form-control-errors").style.visibility = "visible";
+                return false;
+            }
+            document.querySelector("form").submit();
+        });
+        if (js_vars.fill_auto)
+            fill_auto();
+    });
+</script>
+{{ endblock }}

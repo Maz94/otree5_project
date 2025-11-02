@@ -1,0 +1,142 @@
+{% block styles %}
+    <style>
+        .matrice table, .matrice tr, .matrice td {
+            border: 2px solid black;
+            border-collapse: collapse;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .matrice td {
+            cursor: pointer;
+        }
+    </style>
+{% endblock %}
+
+
+
+{% block scripts %}
+    <script>
+        function fill_auto() {
+            document.querySelectorAll("table.matrice").forEach(table => {
+                let table_cells = Array.from(table.rows[0].cells).slice(1);
+                let random_selection = Math.floor(Math.random() * table_cells.length);
+                select_cell(table_cells[random_selection]);
+            });
+            setTimeout(function () {
+                document.querySelector("form").submit();
+            }, 2000);
+        }
+
+        function select_cell(cell) {
+            let [m, matrice, ligne, cellule] = cell.id.split("_");
+            Array.from(document.querySelectorAll(`#matrice_${matrice} td`)).forEach((cell) => {
+                cell.classList.remove("bg-info");
+            });
+            document.querySelector(`#m_${matrice}_0_${cellule}`).classList.add("bg-info");
+            document.querySelector(`#m_${matrice}_1_${cellule}`).classList.add("bg-info");
+
+            let value_self = js_vars.matrices[matrice][cellule][0];
+            let value_other = js_vars.matrices[matrice][cellule][1];
+
+            document.querySelector(`input[name=svo_choice_${parseInt(matrice) + 1}_self]`).value = value_self;
+            document.querySelector(`input[name=svo_choice_${parseInt(matrice) + 1}_other]`).value = value_other;
+
+            for (let i = 1; i < js_vars.matrices.length + 1; i++) {
+                if (document.querySelector(`input[name=svo_choice_${i}_self]`).value === "")
+                    return false;
+            }
+            document.querySelector(".otree-btn-next").disabled = false;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelector(".otree-btn-next").disabled = true;
+            document.querySelectorAll("table.matrice").forEach((table, table_index) => {
+                Array.from(table.rows).forEach((row, row_index) => {
+                    Array.from(row.cells).forEach((cell, cell_index) => {
+                        cell.id = `m_${table_index}_${row_index}_${cell_index - 1}`;
+                    });
+                });
+            });
+            if (js_vars.fill_auto)
+                fill_auto();
+        });
+    </script>
+{% endblock %}
+
+{% block content %}
+    <div class="card bg-light text-justify mb-3">
+        <div class="card-body">
+            <h1 class="text-center">{% trans "Jeu n°3" %}</h1>
+            <p></p>
+
+            <p>
+                Vous faites partie d'une <strong>paire formée aléatoirement</strong> par le programme informatique.
+                Vous ne pouvez pas identifier l'autre joueur de votre paire, et il ne peut pas vous identifier.
+            </p>
+
+            <p>
+                Vous allez voir <strong>{{ C.matrices|length }} tableaux</strong>.
+                Dans chaque tableau, vous devez choisir une <strong>répartition d'argent</strong> entre vous et l'autre
+                joueur.
+                Chaque colonne correspond à une option différente.
+            </p>
+
+            <p>
+                La <strong>ligne du haut</strong> indique le montant que <strong>vous recevrez</strong> si cette option
+                est tirée au sort.<br>
+                La <strong>ligne du bas</strong> indique le montant que <strong>l'autre joueur</strong> recevra dans ce
+                cas.
+            </p>
+
+            <p>
+                En cliquant sur une colonne, vous choisissez la combinaison de gains pour vous et pour l'autre joueur.
+
+            </p>
+
+            <p>
+                À la fin de la tâche, <strong>l’un des {{ C.matrices|length }} tableaux sera sélectionné au
+                hasard</strong>.
+                Ensuite, le programme décidera aléatoirement <strong>si c’est votre choix ou celui de l’autre
+                joueur</strong>
+                qui sera appliqué pour déterminer vos gains réels.
+            </p>
+
+            <p>
+                Les montants sont exprimés en ECU (monnaie expérimentale), avec un taux de conversion de
+                <strong>1 ECU = {{ C.conversion_rate|c }}</strong>.
+            </p>
+        </div>
+    </div>
+
+    {% for matrice in C.matrices %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-3">Tableau {{ forloop.counter }}</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered mb-3 matrice" id="matrice_{{ forloop.counter0 }}">
+                    <tr>
+                        <th>Pour vous</th>
+                        {% for partage in matrice %}
+                            <td onclick="select_cell(this);">{{ partage.0 }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th>Pour l'autre</th>
+                        {% for partage in matrice %}
+                            <td onclick="select_cell(this);">{{ partage.1 }}</td>
+                        {% endfor %}
+                    </tr>
+                </table>
+                <input type="hidden" name="svo_choice_{{ forloop.counter }}_self" value="">
+                <input type="hidden" name="svo_choice_{{ forloop.counter }}_other" value="">
+            </div>
+        </div>
+    {% endfor %}
+
+    <div class="text-center">
+        <button type="submit" class="btn btn-primary otree-btn-next">Continuer</button>
+    </div>
+
+{% endblock %}

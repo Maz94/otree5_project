@@ -1,0 +1,57 @@
+
+
+{{ block content }}
+
+<div class="card bg-light text-justify mb-3">
+    <div class="card-body">
+                        <h1 class="text-center">{% trans "Jeu n°2 - Instructions" %}</h1>
+ <p></p>
+        <p>
+            Dans ce jeu, <span class="fw-bold">vous devez indiquer la position d’un nombre sur une ligne</span>. Vous
+            devrez faire cet exercice {{ C.NB_TARGETS }} fois, avec un nombre différent à chaque fois.
+            La ligne va de 0 à 100, et le curseur est initialement positionné sur 0.
+            <span class="fw-bold">Vous disposerez de {{ C.NLE_TIME }}
+            secondes pour déplacer le curseur et vous rapprocher de la valeur cible.</span>
+        </p>
+        <p class="text-center">
+            La figure ci-dessous montre la ligne qui sera affichée, avec le curseur positionné initialement à 0
+        </p>
+        <div class="text-center">
+            0&nbsp;<input type="range" style="width: 60%;" min="0" max="100" value="0" step="0.1" list="input_ticks">&nbsp;100
+            <datalist id="input_ticks">
+                <option label="0">0</option>
+                <option label="100">100</option>
+            </datalist>
+        </div>
+        <h6 class="mt-3 mb-3">Calcul du gain</h6>
+        <p>
+            <span class="fst-italic">Pour chacun des {{ C.NB_TARGETS }} exercices,
+                <span class="fw-bold">le programme informatique va mesurer la distance,
+            en valeur absolue, entre la cible et la valeur sur laquelle vous aurez positionné le curseur</span>. </span> <br>
+            Par exemple si la cible est 12.2 et que vous positionnez le curseur sur 11.5 la distance est de 0.7.
+        </p>
+        <p>
+            Le programme informatique va ensuite calculer la distance moyenne sur les {{ C.NB_TARGETS }} exercices. <br>
+            <span class="fw-bold">Votre gain pour ce jeu sera alors égal à
+                {{ C.CONSTANTE }} € - {{ C.FACTEUR_DISTANCE }} € x distance moyenne.</span> <br>
+            Par exemple, si votre distance moyenne est 7.89 alors votre gain sera égal à
+            {{ C.CONSTANTE }} € - {{ C.FACTEUR_DISTANCE }} € x 7.89 =
+            <script>document.write(`${(js_vars.CONSTANTE - js_vars.FACTEUR_DISTANCE * 7.89).toFixed(2)} €.`)</script>
+        </p>
+    </div>
+</div>
+
+ <div class="text-center">
+            <button type="submit" class="btn btn-primary">Continuer</button>
+        </div>
+
+{{ endblock }}
+
+{{ block scripts }}
+<script>
+    window.onload = function () {
+        if (js_vars.fill_auto)
+            fill_auto();
+    }
+</script>
+{{ endblock }}
