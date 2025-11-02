@@ -5,6 +5,7 @@ class C(BaseConstants):
     NAME_IN_URL = 'Consent_form'
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 1
+    WAIT_TIME = 40  # seconds before the button becomes active
 
 
 def creating_session(subsession):
@@ -23,7 +24,6 @@ def creating_session(subsession):
                 ),
             },
         }
-        # initialise cumulative payoff tracker
         p.participant.vars['total_payoff'] = 0
 
 
@@ -47,15 +47,21 @@ class ConsentForm(Page):
     form_model = 'player'
     form_fields = ['consent_given']
 
-    def error_message(self, values):
-        if self.participant.vars.get('withdrawn', False):
-            return None  # skip validation if withdrawn
+    @staticmethod
+    def vars_for_template(player):
+        return dict(wait_time=C.WAIT_TIME)
+
+    @staticmethod
+    def error_message(player, values):
+        if player.participant.vars.get('withdrawn', False):
+            return None
         if not values.get('consent_given'):
             return "Vous devez cocher cette case pour confirmer votre engagement."
 
-    def before_next_page(self, timeout_happened):
-        if self.participant.vars.get("withdrawn", False):
-            self.player.withdrawn = True
+    @staticmethod
+    def before_next_page(player, timeout_happened):
+        if player.participant.vars.get("withdrawn", False):
+            player.withdrawn = True
 
 
 page_sequence = [ConsentForm]

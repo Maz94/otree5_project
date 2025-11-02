@@ -248,9 +248,9 @@ class Subsession(BaseSubsession):
                 indices_choices = list(range(1, n + 1))
 
                 p1_list = [f"{int(current_p1 * 100)}%" if (
-                            current_p1 * 100).is_integer() else f"{current_p1 * 100:.1f}%"] * n
+                        current_p1 * 100).is_integer() else f"{current_p1 * 100:.1f}%"] * n
                 p2_list = [f"{int(current_p2 * 100)}%" if (
-                            current_p2 * 100).is_integer() else f"{current_p2 * 100:.1f}%"] * n
+                        current_p2 * 100).is_integer() else f"{current_p2 * 100:.1f}%"] * n
 
                 lottery_hi = [current_x1] * n
                 lottery_lo = [current_x2] * n
@@ -659,8 +659,14 @@ class Comprehension(Page):
     }
 
     def get_form_fields(self):
-        # If you need dynamic form fields, calculate them here
-        return self.form_fields
+        # Access form_fields safely from the Page class
+        if hasattr(self.__class__, 'form_fields'):
+            return self.__class__.form_fields
+        # fallback if not found
+        return [
+            'question1', 'question2', 'question3', 'question4',
+            'question5', 'question6', 'question7', 'question8', 'question9'
+        ]
 
     def vars_for_template(self):
         # Extract the first 3 lotteries for comprehension
@@ -679,7 +685,7 @@ class Comprehension(Page):
                     comprehension_lotteries]
 
         return {
-            'task_number': self.player.task_index + 1,
+            'task_number': self.task_index + 1,
             'lottery_hi': lottery_hi,
             'lottery_lo': lottery_lo,
             'p1': p1,
@@ -687,7 +693,7 @@ class Comprehension(Page):
             'safe_outcome': safe_outcome,
             'ext_risky': ext_risky,
             'ext_safe': ext_safe,
-            'formfields': self.form_fields,  # Use form_fields directly
+            'formfields': Comprehension.form_fields,
             "min_time_seconds": C.MIN_TIME_PER_PAGE["Comprehension"],
             'treatment': self.participant.vars.get('treatment', 'neutral'),
 
@@ -695,36 +701,28 @@ class Comprehension(Page):
 
     def error_message(self, values):
         correct_answers = {
-            'question1': 'option1',
-            'question2': 'option2',
-            'question3': 'option2',
-            'question4': 'option2',
-            'question5': 'option1',
-            'question6': 'option1',
-            'question7': 'option1',
-            'question8': 'option2',
-            'question9': 'option1'
+            'question1': 'option1', 'question2': 'option2', 'question3': 'option2',
+            'question4': 'option2', 'question5': 'option1', 'question6': 'option1',
+            'question7': 'option1', 'question8': 'option2', 'question9': 'option1'
         }
 
         errors = []
-
         for field, correct in correct_answers.items():
             if values[field] != correct:
-                explanation = self.explanations.get(field, "Vérifiez vos réponses s'il vous plaît.")
+                explanation = Comprehension.explanations.get(
+                    field, "Vérifiez vos réponses s'il vous plaît."
+                )
                 errors.append(
-                    f"<p>- La réponse à la {field.replace('question', 'question ')} est incorrecte: {explanation}</p>")
+                    f"<p>- La réponse à la {field.replace('question', 'question ')} est incorrecte: {explanation}</p>"
+                )
 
-        # Allow progress if no errors
         if not errors:
             self.participant.vars['comprehension_attempts'] = 0
             return None
-        else:
-            # Increment attempt counter
-            self.participant.vars['comprehension_attempts'] = self.participant.vars.get('comprehension_attempts', 0) + 1
-            # Store errors in participant vars to persist for the next render
-            self.participant.vars['comprehension_errors'] = errors
-            # Return errors as separate sentences on new lines
-            return "\n".join(errors)  # Join errors with newline characters
+
+        self.participant.vars['comprehension_attempts'] = self.participant.vars.get('comprehension_attempts', 0) + 1
+        self.participant.vars['comprehension_errors'] = errors
+        return "\n".join(errors)
 
 
 class Practice(Page):
@@ -1147,7 +1145,7 @@ class PayoffSummary(Page):
         total_externality = self.participant.vars.get('total_externality', 0)  # Total externality generated
 
         # ✅ Compute total final earnings while ensuring it remains within [25, 35]
-        total_payoff = experiment_payoff + endowment + participation_fee_session_2
+        total_payoff = experiment_payoff + endowment
 
         # ✅ Store total payoff in participant vars
         self.participant.vars['total_payoff'] = total_payoff
@@ -1176,7 +1174,7 @@ class PayoffSurvey(Page):
 
     def vars_for_template(self):
         return {
-            'formfields': self.form_fields,  # Use form_fields directly
+            'formfields': PayoffSurvey.form_fields,  # ✅ Correct way to access
         }
 
 
@@ -1186,33 +1184,33 @@ class ThankYou(Page):
 
 
 m = int(C.num_tasks)  # Number of rounds
-
-page_sequence = []
 page_sequence = [
-
     RetrieveEndowment,
-
-    WaitForExperimenter,  # Participants wait until they enter the correct code
+    WaitForExperimenter,
     Introduction,
     Questionnaire,
-
 ]
 
-# Insert instructions at the beginning if enabled
-# if Constants.instructions:
-# page_sequence.insert(6, Instructions)
-# if Constants.comprehension:
-# page_sequence.append(Comprehension)
-# Insert practice rounds if enabled
-# if C.practice:
-# for i in range(C.num_practice):
-#  page_sequence.append(Practice)
-# page_sequence.append(PracticeResults)  # Show results after practice
+# optional pages
+if C.instructions:
+    page_sequence.insert(5, Instructions)
 
-page_sequence += [Decision] * m  # Repeat the Decision page for each task
-# Add Results page at the end if enabled
+if C.comprehension:
+    page_sequence.append(Comprehension)
+
+# practice rounds
+if C.practice:
+    for _ in range(C.num_practice):
+        page_sequence.append(Practice)
+    page_sequence.append(PracticeResults)
+
+# main decision pages
+m = C.num_tasks  # make sure this exists in Constants
+page_sequence += [Decision] * m
+
+# results pages
 if C.results:
     page_sequence.append(Results)
-page_sequence += [PayoffSummary]
-# page_sequence += [PayoffSurvey]
-# page_sequence += [ThankYou]
+
+# wrap-up
+page_sequence += [PayoffSummary, PayoffSurvey, ThankYou]

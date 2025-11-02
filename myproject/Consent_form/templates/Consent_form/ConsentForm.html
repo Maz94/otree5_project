@@ -1,86 +1,69 @@
 {% extends "global/Page.html" %}
 
-{% block title %}
+{% block content %}
+<div class="card bg-light m-3" id="consent-container">
+  <div class="card-body">
+    <h1 class="text-center">{% trans "Formulaire de Consentement" %}</h1>
+    <p></p>
+
+    <p><strong>Formulaire de consentement – Expérience en deux phases</strong></p>
+
+    <p>
+      Vous vous apprêtez à participer à une étude scientifique portant sur la prise de décision économique.
+      Cette étude se déroule <strong>en une seule session composée de deux phases</strong>, séparées par une courte pause.
+    </p>
+
+    <p>Durant la <strong>première phase</strong>, vous réaliserez différentes tâches qui vous permettront de gagner de l’argent en fonction de vos performances et de vos choix.</p>
+
+    <p>Lors de la <strong>seconde phase</strong>, cet argent sera <strong>remis en jeu</strong>.</p>
+
+    <p><strong>Engagement du participant :</strong></p>
+    <ul>
+      <li>Vous devez rester disponible jusqu’à la fin de la session (y compris après la pause).</li>
+      <li>Il est essentiel de suivre attentivement les instructions données par l’expérimentateur.</li>
+      <li>Si vous décidez d’interrompre votre participation, vous pouvez vous retirer à tout moment avant le début de l’expérience.</li>
+    </ul>
+
+    <p><strong>Confidentialité et anonymat :</strong>
+      Toutes vos décisions et informations personnelles seront traitées de manière strictement confidentielle et anonymisée.
+      Les résultats seront utilisés uniquement à des fins de recherche scientifique.
+    </p>
+
+    <p><strong>Votre engagement :</strong></p>
+
+    <form method="post" id="consent-form">
+      <div class="form-group">
+        {{ formfield "consent_given" }}
+        {{ formfield_errors "consent_given" }}
+      </div>
+
+      <p class="text-center mt-3">
+        <button type="submit" class="btn btn-primary" id="continue-btn" disabled>
+          Accepter et continuer
+        </button>
+      </p>
+      <p id="timer-text" class="text-muted text-center mt-2"></p>
+    </form>
+  </div>
+</div>
 {% endblock %}
 
-{% block content %}
-
-<!-- ✅ Consent Form -->
-<div class="card bg-light m-3" id="consent-container">
-   <div class="card-body">
-        <h1 class="text-center">{% trans "Formulaire de Consentement" %}</h1>
- <p></p>
-
-        <p><strong>Formulaire de consentement – Expérience en deux phases</strong></p>
-
-        <p>
-    Vous vous apprêtez à participer à une étude scientifique portant sur la prise de décision économique.
-    Cette étude se déroule <strong>en une seule session composée de deux phases</strong>, séparées par une courte pause.
-</p>
-
-
-        <p>Durant la <strong>première phase</strong>, vous réaliserez différentes tâches qui vous permettront de gagner de l’argent en fonction de vos performances et de vos choix.</p>
-
-        <p>Lors de la <strong>seconde phase</strong>, cet argent sera <strong>remis en jeu</strong>.</p>
-
-        <p><strong>Engagement du participant :</strong></p>
-        <ul>
-            <li>Vous devez rester disponible jusqu’à la fin de la session (y compris après la pause).</li>
-            <li>Il est essentiel de suivre attentivement les instructions données par l’expérimentateur.</li>
-            <li>Si vous décidez d’interrompre votre participation, vous pouvez vous retirer à tout moment avant le début de l’expérience.</li>
-        </ul>
-
-        <p><strong>Confidentialité et anonymat :</strong>
-        Toutes vos décisions et informations personnelles seront traitées de manière strictement confidentielle et anonymisée.
-        Les résultats seront utilisés uniquement à des fins de recherche scientifique.</p>
-
-        <p><strong>Votre engagement :</strong></p>
-
-        <form method="post" id="consent-form">
-            <div class="form-group">
-                {{ formfield "consent_given" }}
-                {{ formfield_errors "consent_given" }}
-            </div>
-
-            <input type="hidden" name="withdrawn" id="withdrawn-input" value="0">
-
-            <p class="text-center mt-3">
-                <button type="submit" class="btn btn-primary" id="continue-btn">
-                    Accepter et continuer
-                </button>
-            </p>
-        </form>
-
-
-
-
-
-    </div>
-</div>
-
-<!-- ✅ Goodbye Message -->
-<div class="card bg-light m-3" id="goodbye-container" style="display: none;">
-    <h1 class="text-center">{% trans "Fin de l'expérience" %}</h1>
-    <div class="card-body text-center">
-        <p>Vous avez choisi de vous retirer de l’expérience.</p>
-        <p>Merci pour votre temps et votre intérêt.</p>
-    </div>
-</div>
-
+{% block scripts %}
 <script>
-// ✅ Handle withdrawal
-document.getElementById("withdraw-btn").addEventListener("click", function() {
-    if (confirm("Êtes-vous sûr(e) de vouloir quitter l'expérience ? Cette décision est définitive.")) {
-        sessionStorage.setItem("withdrawn", "true");
-        location.reload();
+  const waitTime = {{ wait_time }};
+  const button = document.getElementById('continue-btn');  // ✅ fixed id
+  const timerText = document.getElementById('timer-text');
+  let remaining = waitTime;
+
+  const interval = setInterval(() => {
+    remaining--;
+    if (remaining > 0) {
+      timerText.innerText = `Veuillez patienter ${remaining} secondes avant de continuer.`;
+    } else {
+      clearInterval(interval);
+      timerText.innerText = ''; // optional: remove text
+      button.disabled = false; // ✅ enable button
     }
-});
-
-// ✅ Display goodbye if already withdrawn
-if (sessionStorage.getItem("withdrawn") === "true") {
-    document.getElementById("consent-container").style.display = "none";
-    document.getElementById("goodbye-container").style.display = "block";
-}
+  }, 1000);
 </script>
-
 {% endblock %}

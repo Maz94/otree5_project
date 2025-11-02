@@ -213,29 +213,29 @@ class Play(Page):
 
 
 class Results(Page):
-    def vars_for_template(self):
-        base_payoff = self.player.score * 0.5
-        opponent = self.player.get_others_in_group()[0]
-        bonus = 2 if self.player.score > opponent.score else 0.0
+    def vars_for_template(player: Player):
+        base_payoff = player.score * 0.5
+        opponent = player.get_others_in_group()[0]
+        bonus = 0.5 if player.score > opponent.score else 0.0
         total = base_payoff + bonus
 
         # ✅ Set this app's payoff
-        self.player.payoff = total
+        player.payoff = total
 
-        # ✅ Add this app's payoff to the running total in participant.vars
-        previous_total = self.participant.vars.get("total_payoff", 0)
-        new_total = previous_total + float(self.player.payoff)
-        self.participant.vars["total_payoff"] = new_total
+        # ✅ Add this app's payoff to the cumulative total
+        previous_total = player.participant.vars.get("total_payoff", 0)
+        new_total = previous_total + float(player.payoff)
+        player.participant.vars["total_payoff"] = new_total
 
-        # ✅ Sync with official oTree total
-        self.participant.payoff = new_total
+        # ✅ Sync with built-in oTree payoff
+        player.participant.payoff = new_total
 
         return dict(
-            final_score=self.player.score,
+            final_score=player.score,
             opponent_score=opponent.score,
             base_payoff=base_payoff,
             bonus=bonus,
-            total_payoff=float(self.player.payoff)
+            total_payoff=float(player.payoff),
         )
 
 

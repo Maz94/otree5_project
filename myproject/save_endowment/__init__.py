@@ -75,14 +75,19 @@ class RegistrationPage(Page):
         return {'random_alias': generate_random_alias()}
 
     def before_next_page(player, timeout_happened):
-        total_payoff = round(float(player.participant.payoff), 2)
+        total_payoff = float(player.participant.payoff or 0)
+
+        # Si aucun gain n’est encore enregistré → on tire un montant aléatoire entre 10 et 13
         if total_payoff == 0:
-            total_payoff = round(random.uniform(10, 13), 2)
+            total_payoff = random.uniform(10, 13)
+
+        # ✅ Arrondir au 0,5 le plus proche
+        total_payoff = round(total_payoff * 2) / 2
 
         player.endowment = total_payoff
         player.total_payoff = total_payoff
 
-        # Save to participant vars
+        # Sauvegarde dans les vars du participant
         player.participant.vars['alias_code'] = player.alias_code
         player.participant.vars['phone_last_4_digits'] = player.phone_last_4_digits
         player.participant.vars['endowment'] = total_payoff

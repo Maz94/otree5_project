@@ -3,7 +3,7 @@
 {% load i18n %}
 
 {% block styles %}
-    <link href="{% static 'MPLTEST/css/custom.css' %}" rel="stylesheet">
+    <link href="{% static 'MPLTEST/custom.css' %}" rel="stylesheet">
 {% endblock %}
 
 {# ****************************************************************************************************************** #}
@@ -13,7 +13,7 @@
 
         <script>
 
-            num_tasks = "{{Constants.num_tasks}}";
+            num_tasks = "{{C.num_tasks}}";
 
 
 
@@ -22,7 +22,7 @@
         <script src="https://code.highcharts.com/highcharts.js"></script>
         <script src="https://code.highcharts.com/modules/accessibility.js"></script>
 
-        <script src="{% static 'MPLTEST/js/pie_charts.js' %}"></script>
+        <script src="{% static 'MPLTEST/pie_charts.js' %}"></script>
 
 
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -639,7 +639,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <hr>
 
 <h4>{% trans "South Pole Project et Compensation Carbone" %}</h4>
-        <img src="{% static 'MPLTEST/images/image5.jpeg' %}" alt="My Image"
+        <img src="{% static 'MPLTEST/image5.jpeg' %}" alt="My Image"
      style="float: right; margin-left: 20px; margin-right: 40px;border: 3px solid black; padding: 1px; width: 250px; margin-bottom: 30px;">
 
 <p>
@@ -655,7 +655,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-<img src="{% static 'MPLTEST/images/image3.png' %}" alt="My Image"
+<img src="{% static 'MPLTEST/image3.png' %}" alt="My Image"
      style="float: right; margin-left: 20px;margin-right: 40px; border: 3px solid black; padding: 5px; width: 250px; margin-bottom: 30px;">
 
 <p>
